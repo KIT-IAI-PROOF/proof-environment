@@ -35,7 +35,7 @@ class FileWriter(BaseWrapper):
         self.file = None           # file object, opened in init()
         self.mode = 'w'            # write mode, can be 'w' for write or 'a' for append, set in init()
         self.additionalCRLF = None # if True, an additional Carrage Return and Line Feed will be printed. This can be important when values without CRLF should be written
-        self.printCP = None        # if True, the current CommunicationPoint will be printed, too
+        self.printCP = 'True'      # if True, the current CommunicationPoint will be printed, too
         self.printTimestamp = None # if True, the current timestamp will be printed, too
         self._additional_crlf = False # internal flag for given worker value
         self._print_ts = False     # internal flag for given worker value
@@ -78,6 +78,39 @@ class FileWriter(BaseWrapper):
         self.currentStep += 1
         logger.debug(f"processing STEP(CS: {self.currentStep})")
         try:
+            await self.write_data()
+            await super(FileWriter, self).send_notify(SimulationPhase.EXECUTE, BlockStatus.EXECUTION_STEP_FINISHED, error_text="")
+        except Exception as e:
+            error_txt = "Error writing to file '" + str(self.file_path) + "' -> " + str(e) + "\n" + str(traceback.format_exc())
+            logger.error(error_txt)
+            await self.send_notify(SimulationPhase.EXECUTE, BlockStatus.ERROR_STEP, error_txt)
+
+    async def finalize(self) -> None:
+        if self.file is not None:
+            if self.data != "":
+                try:
+                    await self.write_data()
+                    await super(FileWriter, self).send_notify(SimulationPhase.FINALIZE, BlockStatus.FINALIZED, error_text="")
+                except Exception as e:
+                    error_txt = "Error writing to file '" + str(self.file_path) + "' -> " + str(e) + "\n" + str(traceback.format_exc())
+                    logger.error(error_txt)
+                    await self.send_notify(SimulationPhase.FINALIZE, BlockStatus.ERROR_FINALIZE, error_txt)
+
+            if not self.file.closed:
+                self.file.close()
+            self.file = None
+        await super(FileWriter, self).finalize()
+
+    async def shut_down(self, status=None, error_text="") -> None:
+        if self.file is not None:
+            if not self.file.closed:
+                self.file.close()
+            self.file = None
+        await super(FileWriter, self).shut_down()
+
+    async def write_data(self) -> None:
+        logger.debug(f"processing write_data(CS: {self.currentStep})")
+        try:
             if self.data is not None:
                 if self._print_ts:
                     self.data = str(datetime.datetime.now().isoformat()) + " " + self.data
@@ -93,28 +126,8 @@ class FileWriter(BaseWrapper):
                 self.data = "" # reset data after writing to file
                 await super(FileWriter, self).send_notify(SimulationPhase.EXECUTE, BlockStatus.EXECUTION_STEP_FINISHED, error_text="")
         except Exception as e:
-            error_txt = "Error writing to file '" + str(self.file_path) + "' -> " + str(e) + "\n" + str(traceback.format_exc())
-            logger.error(error_txt)
-            await self.send_notify(SimulationPhase.EXECUTE, BlockStatus.ERROR_INIT, error_txt)
+            raise
 
-    async def finalize(self) -> None:
-        logger.debug("executing the finalize method")
-        if self.file is not None and not self.file.closed:
-            self.file.close()
-            self.file = None
-        else:
-            raise ValueError("ERROR closing file '" + str(self.file_path) + "':  File is not opened yet")
-
-        logger.debug("executing the finalize method (done)")
-        await super(FileWriter, self).finalize()
-
-    async def shut_down(self, status=None, error_text="") -> None:
-        logger.debug("executing the shut_down method")
-        # Ensure that the file is being closed is if is still open
-        if self.file is not None and not self.file.closed:
-            self.file.close()
-            self.file = None
-        await super(FileWriter, self).shut_down()
 
 
 if __name__ == '__main__':
