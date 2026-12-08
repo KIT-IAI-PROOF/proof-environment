@@ -9,7 +9,7 @@
     {
       "label": "fmu_file_path",
       "description": "Path to the FMU file, overriding the fmu_directory from the configuration file. If empty, the path from the configuration file metadata is used.",
-      "type": "STRING",
+      "type": "FILE_NAME",
       "phase": "INIT",
       "modelVarName": "fmu_file_path",
       "required": true,
