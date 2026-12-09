@@ -84,6 +84,7 @@ services:
       FILE_STORAGE_ROOT: ${PROOF_DIR}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK-SET-URI: http://proof-keycloak:8080/realms/proof/protocol/openid-connect/certs
       SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_TOKEN-URI: http://proof-keycloak:8080/realms/proof/protocol/openid-connect/token
+      LOGGING_CONFIG: File:${PROOF_LOGBACK}
     ports:
       - "8100:8100"
     depends_on:
@@ -116,7 +117,8 @@ services:
       PROOF_WORKER_LOGGING_DIRECTORY: ${PROOF_DIR}/executions/%EXEC_LABEL/%EXEC_ID
       PROOF_ATTACHMENTS_DIRECTORY: *attachments-path
       PROOF_USERDATA_DIRECTORY: ${PROOF_DIR}/userdata
-      PROOF_VOLUME: proof-files
+      LOGGING_CONFIG: File:${PROOF_LOGBACK}
+      PROOF_WORKER_LOGGING_CONFIG: File:${PROOF_LOGBACK_WORKER}
     ports:
       - "8200:8200"
     depends_on:
