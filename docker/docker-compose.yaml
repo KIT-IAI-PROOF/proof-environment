@@ -125,7 +125,7 @@ services:
 
   proof-frontend:
     container_name: proof-frontend
-    image: ghcr.io/kit-iai-proof/proof-ui:1.4.1
+    image: ghcr.io/kit-iai-proof/proof-ui:1.5.1
     restart: *restart-policy
     platform: linux/amd64
     environment:
