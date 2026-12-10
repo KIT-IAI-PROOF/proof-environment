@@ -8,7 +8,7 @@
     {
       "label": "fmu_file_path",
       "description": "Path to the FMU file (relative to the userdata or py-file directory or absolute).",
-      "type": "STRING",
+      "type": "FILE_NAME",
       "phase": "INIT",
       "modelVarName": "fmu_file_path",
       "required": true,
