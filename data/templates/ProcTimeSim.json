@@ -1,5 +1,5 @@
 {
-  "id": "id_ProcTimeSim",
+  "id": "id_template_procTimeSim",
   "name": "ProcTimeSim",
   "description": "A simple block that simulates a long-lasting processing time.",
   "blockType": "BASE",
