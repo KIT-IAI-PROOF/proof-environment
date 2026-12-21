@@ -36,7 +36,7 @@ while [[ $# -gt 0 ]]; do
     -s|--stop) COMMAND="stop";                          shift ;; ## Stop running containers (default)
     -d|--down) COMMAND="down";                          shift ;; ## Stop and remove containers and networks
     -l|--logs) COMMAND="logs";                          shift ;; ## View output from containers
-    -D|--dev)  COMPOSE_FILE="docker-compose.dev.yaml";  shift ;; ## Use docker-compose.dev.yaml instead of prod
+    -D|--dev)  COMPOSE_FILE="docker-compose_dev.yaml";  shift ;; ## Use docker-compose_dev.yaml instead of docker-compose.yaml
     -f|--compose-file) COMPOSE_FILE="$2"; shift 2 ;;            ## Set custom docker compose file path (relative to docker/)
     -h|--help) print_help; exit 0 ;;                             ## Show this help message
     *)  break ;;
